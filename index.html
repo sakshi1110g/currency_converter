@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Currency Converter</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #dff9fb, #c7ecee);
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 40px;
+        }
+
+        h1 {
+            font-size: 50px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        form {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            width: 60%;
+            margin: auto;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        input[type="number"] {
+            width: 60%;
+            padding: 15px;
+            font-size: 22px;
+            border-radius: 10px;
+            border: 2px solid #3498db;
+            outline: none;
+            margin-bottom: 25px;
+        }
+
+        input[type="number"]:focus {
+            border-color: #2980b9;
+        }
+
+        .options {
+            text-align: left;
+            margin-left: 20%;
+            font-size: 25px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        input[type="radio"] {
+            transform: scale(1.3);
+            margin-right: 10px;
+        }
+
+        input[type="submit"] {
+            background: #3498db;
+            color: white;
+            padding: 15px 30px;
+            font-size: 22px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        input[type="submit"]:hover {
+            background: #2980b9;
+        }
+
+        #msg {
+            margin-top: 30px;
+            font-size: 35px;
+            font-weight: bold;
+            color: #27ae60;
+            min-height: 50px;
+        }
+
+        .loading {
+            color: #e67e22;
+            font-size: 28px;
+        }
+
+        .error {
+            color: red;
+            font-size: 28px;
+        }
+    </style>
+</head>
+<body>
+    <h1>💱 Live Currency Converter</h1>
+
+    <form onsubmit="convert(event)">
+        <input type="number" step="any" id="amt" placeholder="Enter amount" />
+        
+        <div class="options">
+            <label><input type="radio" name="currency" value="SGD"> Singapore Dollar (SGD)</label>
+            <label><input type="radio" name="currency" value="MYR"> Malaysian Ringgit (MYR)</label>
+            <label><input type="radio" name="currency" value="THB"> Thai Baht (THB)</label>
+        </div>
+
+        <input type="submit" value="Convert to ₹ (INR)" />
+    </form>
+
+    <h2 id="msg"></h2>
+
+    <script>
+        function convert(event) {
+            event.preventDefault();
+
+            let amt = document.getElementById("amt");
+            let msg = document.getElementById("msg");
+            let currency = document.querySelector('input[name="currency"]:checked');
+
+            msg.className = ""; 
+            msg.innerHTML = "";
+
+            if (amt.value === "") {
+                alert("⚠ Please enter amount");
+                amt.focus();
+                return;
+            }
+
+            if (!currency) {
+                alert("⚠ Please select a currency");
+                return;
+            }
+
+            let base = currency.value; 
+            let url = "https://api.exchangerate-api.com/v4/latest/" + base;
+
+            msg.className = "loading";
+            msg.innerHTML = "⏳ Converting... Please wait";
+
+            fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                if (!data || !data.rates || !data.rates.INR) {
+                    throw new Error("Invalid API response");
+                }
+                let rate = data["rates"]["INR"];
+                let a = parseFloat(amt.value);
+                let r = a * rate;
+                let ans = "₹" + r.toFixed(2);
+                msg.className = "";
+                msg.innerHTML = `${amt.value} ${base} = <span style="color:#2c3e50">${ans}</span>`;
+            })
+            .catch(err => {
+                msg.className = "error";
+                msg.innerHTML = "⚠ API issue: " + err.message;
+            });
+        }
+    </script>
+</body>
+</html>
